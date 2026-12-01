@@ -7,44 +7,7 @@
 
   <!-- jQuery Mobile 1.4.5 CSS -->
   <link rel="stylesheet" href="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.css">
-
   <link rel="stylesheet" href="style.css">
-
-  <style>
-    /* 앱 전체 배경에 '오페라 하우스.jpg' 적용 */
-    div[data-role="page"] {
-      background-image: linear-gradient(rgba(15, 20, 30, 0.55), rgba(15, 20, 30, 0.7)), url("images/오페라 하우스.jpg");
-      background-size: cover;
-      background-position: center center;
-      background-attachment: fixed;
-      background-repeat: no-repeat;
-    }
-
-    /* 배경 위 흰색 글씨가 잘 보이도록 가독성 보정 */
-    #home .lead,
-    #intro .intro-title,
-    #intro .intro-sub,
-    #movie .page-title,
-    #movie .section-label,
-    #movie .caption,
-    #music1 .page-title,
-    #music1 .caption,
-    #music2 .page-title,
-    #music2 .caption,
-    #gallery .gallery-lead {
-      color: #ffffff;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
-    }
-
-    /* 홈 상단 히어로 배너 이미지 크기 정리 */
-    .hero img {
-      width: 100%;
-      max-height: 240px;
-      object-fit: cover;
-      border-radius: 10px;
-      display: block;
-    }
-  </style>
 
   <!-- jQuery 1.11.1 → jQuery Mobile 1.4.5 순서로 로드 -->
   <script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>
@@ -52,6 +15,7 @@
 
   <script>
     (function ($) {
+      // 페이지 전환 시 재생 중인 미디어 자동 일시정지
       function pauseMedia($scope) {$scope.find("audio, video").each(function () {
           try { this.pause(); } catch (e) {}
         });
@@ -74,6 +38,21 @@
       document.addEventListener("play", function (event) {
         $("audio, video").not(event.target).each(function () { this.pause(); });
       }, true);
+
+      // 확장자 대소문자 불일치(.jpg <-> .JPG) 시 자동 복구
+      document.addEventListener("error", function (event) {
+        var target = event.target;
+        if (target && target.tagName === "IMG") {
+          var src = target.getAttribute("src") || "";
+          var tried = parseInt(target.getAttribute("data-retry") || "0", 10);
+          var fallbacks = [".JPG", ".jpeg", ".JPEG", ".png", ".PNG"];
+
+          if (tried < fallbacks.length && /\.(jpg|jpeg|png|webp)$/i.test(src)) {
+            target.setAttribute("data-retry", String(tried + 1));
+            target.src = src.replace(/\.(jpg|jpeg|png|webp)$/i, fallbacks[tried]);
+          }
+        }
+      }, true);
     })(jQuery);
 
     // ---------- 갤러리: 이벤트 위임으로 팝업 열기 ----------
@@ -84,13 +63,17 @@
         var $popup =$("#photoPopup");
         var $img =$popup.find(".popup-img");
 
+        // 썸네일이 대소문자 폴백으로 성공한 실제 경로가 있으면 우선 사용
+        var thumbSrc = $item.find("img").attr("src");
+        var targetSrc = thumbSrc || $item.attr("href");
+
         $img.off("load.gallery").on("load.gallery", function () {
           if ($popup.parent().hasClass("ui-popup-active")) {
             $popup.popup("reposition", { positionTo: "window" });
           }
         });
-        $img.attr({
-          src: $item.attr("href"),
+        $img.removeAttr("data-retry").attr({
+          src: targetSrc,
           alt: $item.data("name") + " 원본 이미지"
         });
         $popup.find(".popup-caption").text($item.data("caption"));
@@ -104,7 +87,7 @@
       });
 
       $(document).on("popupafterclose", "#photoPopup", function () {
-        this).find(".popup-img").removeAttr("src");
+        $(this).find(".popup-img").removeAttr("src");
       });
     })(jQuery);
   </script>
@@ -142,4 +125,57 @@
     </div>
   </div>
 
-  <!-- ========== 오페라하우스 소개 ==========
+  <!-- ========== 오페라하우스 소개 ========== -->
+  <div data-role="page" id="intro">
+    <div data-role="header" data-theme="b">
+      <a href="#home" data-rel="back" data-direction="reverse" data-icon="carat-l" data-iconpos="notext" class="ui-btn-left">홈으로</a>
+      <h1>오페라하우스 소개</h1>
+    </div>
+
+    <div role="main" class="ui-content">
+      <h2 class="intro-title">시드니 오페라하우스</h2>
+      <p class="intro-sub">호주 뉴사우스웨일스주 시드니 베넬롱 포인트에 위치한 세계적인 복합 공연 예술 센터입니다. 항목을 눌러 자세한 내용을 확인하세요.</p>
+
+      <div data-role="collapsible-set" data-inset="true">
+        <div data-role="collapsible" data-collapsed="false">
+          <h3>역사</h3>
+          <ul>
+            <li><strong>1957년</strong> 덴마크 건축가 이외른 웃손(Jørn Utzon)의 설계안이 국제 공모전에서 당선되었습니다.</li>
+            <li><strong>1959년</strong> 착공 후 조개껍데기 모양의 지붕 구조 구현을 위해 14년간의 난공사가 이어졌습니다.</li>
+            <li><strong>1973년</strong> 엘리자베스 2세 여왕이 참석한 가운데 공식 개관했습니다.</li>
+            <li><strong>2007년</strong> 20세기 건축물로는 이례적으로 유네스코 세계문화유산에 등재되었습니다.</li>
+          </ul>
+        </div>
+
+        <div data-role="collapsible">
+          <h3>건축물 및 주요 홀</h3>
+          <ul>
+            <li><strong>조개껍데기 지붕(Shells)</strong> 100만 개 이상의 스웨덴산 백색·크림색 광택 타일로 덮여 빛에 따라 색감이 변합니다.</li>
+            <li><strong>콘서트 홀(Concert Hall)</strong> 약 2,679석을 수용하는 가장 큰 홀로, 세계 최대 규모의 기계식 파이프 오르간이 있습니다.</li>
+            <li><strong>조앤 서덜랜드 극장(Joan Sutherland Theatre)</strong> 오페라와 발레 공연이 주로 열리는 1,507석 규모의 극장입니다.</li>
+            <li><strong>베넬롱 레스토랑 & 포디엄</strong> 항구 전망을 품은 다이닝 공간과 야외 계단 광장으로 구성되어 있습니다.</li>
+          </ul>
+        </div>
+
+        <div data-role="collapsible">
+          <h3>관람 예절</h3>
+          <ul>
+            <li>공연 시작 최소 20~30분 전까지 도착하여 좌석에 착석하는 것을 권장합니다.</li>
+            <li>공연 중 사진 촬영, 녹음, 휴대전화 사용은 엄격히 제한됩니다.</li>
+            <li>건물 외벽 타일이나 내부 목재 시설물에 기대거나 훼손하지 않습니다.</li>
+            <li>백스테이지 투어나 야간 라이트 쇼 일정은 방문 전 공식 홈페이지에서 확인하세요.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div data-role="footer">
+      <p>시드니 오페라하우스 탐방 · jQuery Mobile 3단계 실습</p>
+    </div>
+  </div>
+
+  <!-- ========== 영상 ========== -->
+  <div data-role="page" id="movie">
+    <div data-role="header" data-theme="b">
+      <a href="#home" data-rel="back" data-direction="reverse" data-icon="carat-l" data-iconpos="notext" class="ui-btn-left">홈으로</a>
+      <h1>오

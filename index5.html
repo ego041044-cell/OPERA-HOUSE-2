@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>시드니 오페라하우스 탐방 앱 - STEP 03</title>
+
+  <!-- jQuery Mobile 1.4.5 CSS -->
+  <link rel="stylesheet" href="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.css">
+
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* 앱 전체 배경에 '오페라 하우스.jpg' 적용 */
+    div[data-role="page"] {
+      background-image: linear-gradient(rgba(15, 20, 30, 0.55), rgba(15, 20, 30, 0.7)), url("images/오페라 하우스.jpg");
+      background-size: cover;
+      background-position: center center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+    }
+
+    /* 배경 위 흰색 글씨가 잘 보이도록 가독성 보정 */
+    #home .lead,
+    #intro .intro-title,
+    #intro .intro-sub,
+    #movie .page-title,
+    #movie .section-label,
+    #movie .caption,
+    #music1 .page-title,
+    #music1 .caption,
+    #music2 .page-title,
+    #music2 .caption,
+    #gallery .gallery-lead {
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+
+    /* 홈 상단 히어로 배너 이미지 크기 정리 */
+    .hero img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+  </style>
+
+  <!-- jQuery 1.11.1 → jQuery Mobile 1.4.5 순서로 로드 -->
+  <script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>
+  <script src="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.js"></script>
+
+  <script>
+    (function ($) {
+      function pauseMedia($scope) {
+        $scope.find("audio, video").each(function () {
+          try { this.pause(); } catch (e) {}
+        });
+        $scope.find("iframe[data-youtube]").each(function () {
+          if (this.contentWindow) {
+            this.contentWindow.postMessage(
+              JSON.stringify({ event: "command", func: "pauseVideo", args: [] }), "*"
+            );
+          }
+        });
+      }
+
+      $(document).on("pagecontainerbeforehide", function (event, ui) {
+        var $leaving = (ui && ui.prevPage && ui.prevPage.length)
+          ? ui.prevPage
+          : $(":mobile-pagecontainer").pagecontainer("getActivePage");
+        if ($leaving && $leaving.length) { pauseMedia($leaving); }
+      });
+
+      document.addEventListener("play", function (event) {
+        $("audio, video").not(event.target).each(function () { this.pause(); });
+      }, true);
+    })(jQuery);
+
+    // ---------- 갤러리: 이벤트 위임으로 팝업 열기 ----------
+    (function ($) {
+      $(document).on("click", "#gallery .gallery-item", function (event) {
+        event.preventDefault();
+        var $item = $(this);
+        var $popup = $("#photoPopup");
+        var $img = $popup.find(".popup-img");
+
+        $img.off("load.gallery").on("load.gallery", function () {
+          if ($popup.parent().hasClass("ui-popup-active")) {
+            $popup.popup("reposition", { positionTo: "window" });
+          }
+        });
+        $img.attr({
+          src: $item.attr("href"),
+          alt: $item.data("name") + " 원본 이미지"
+        });
+        $popup.find(".popup-caption").text($item.data("caption"));
+        $popup.popup("open");
+      });
+
+      $(document).on("popupbeforeposition", "#photoPopup", function () {
+        var maxH = $(window).height() - 170;
+        var maxW = $(window).width() - 50;
+        $(this).find(".popup-img").css({ "max-height": maxH, "max-width": maxW });
+      });
+
+      $(document).on("popupafterclose", "#photoPopup", function () {
+        $(this).find(".popup-img").removeAttr("src");
+      });
+    })(jQuery);
+  </script>
+</head>
+<body>
+
+  <!-- ========== 홈 ========== -->
+  <div data-role="page" id="home">
+    <div data-role="header" data-theme="b">
+      <h1>시드니 오페라하우스 탐방 앱</h1>
+    </div>
+
+    <div role="main" class="ui-content">
+      <div class="hero">
+        <img src="images/오페라 하우스.jpg" alt="시드니 오페라하우스 야경">
+        <div class="hero-caption">
+          <h2>호주의 랜드마크, 모바일로 탐방하기</h2>
+          <p>이미지·영상·오디오로 랜드마크 탐방하기</p>
+        </div>
+      </div>
+
+      <p class="lead">목록에서 탐방할 콘텐츠를 선택하세요. 20세기 현대 건축의 걸작 시드니 오페라하우스를 소개합니다.</p>
+
+      <ul data-role="listview" class="menu-list">
+        <li><a href="#intro" data-transition="slide">오페라하우스 소개</a></li>
+        <li><a href="#movie" data-transition="slide">오페라하우스 영상</a></li>
+        <li><a href="#music1" data-transition="slide">공연장 테마 음악 ①</a></li>
+        <li><a href="#music2" data-transition="slide">공연장 테마 음악 ②</a></li>
+        <li><a href="#gallery" data-transition="slide">오페라하우스 갤러리</a></li>
+      </ul>
+    </div>
+
+    <div data-role="footer">
+      <p>시드니 오페라하우스 탐방</p>
+    </div>
+  </div>
+
+  <!-- ========== 오페라하우스 소개 ========== -->
+  <div data-role="page" id="intro">
+    <div data-role="header" data-theme="b">
+      <a href="#home" data-rel="back" data-direction="reverse" data-icon="carat-l" data-iconpos="notext" class="ui-btn-left">홈으로</a>
+      <h1>오페라하우스 소개</h1>
+    </div>
+
+    <div role="main" class="ui-content">
+      <h2 class="intro-title">시드니 오페라하우스</h2>
+      <p class="intro-sub">호주 뉴사우스웨일스주 시드니 베넬롱 포인트에 위치한 세계적인 복합 공연 예술 센터입니다. 항목을 눌러 자세한 내용을 확인하세요.</p>
+
+      <div data-role="collapsible-set" data-inset="true">
+        <div data-role="collapsible" data-collapsed="false">
+          <h3>역사</h3>
+          <ul>
+            <li><strong>1957년</strong> 덴마크 건축가 이외른 웃손(Jørn Utzon)의 설계안이 국제 공모전에서 당선되었습니다.</li>
+            <li><strong>1959년</strong> 착공 후 조개껍데기 모양의 지붕 구조 구현을 위해 14년간의 난공사가 이어졌습니다.</li>
+            <li><strong>1973년</strong> 엘리자베스 2세 여왕이 참석한 가운데 공식 개관했습니다.</li>
+            <li><strong>2007년</strong> 20세기 건축물로는 이례적으로 유네스코 세계문화유산에 등재되었습니다.</li>
+          </ul>
+        </div>
+
+        <div data-role="collapsible">
+          <h3>건축물 및 주요 홀</h3>
+          <ul>
+            <li><strong>조개껍데기 지붕(Shells)</strong> 100만 개 이상의 스웨덴산 백색·크림색 광택 타일로 덮여 빛에 따라 색감이 변합니다.</li>
+            <li><strong>콘서트 홀(Concert Hall)</strong> 약 2,679석을 수용하는 가장 큰 홀로, 세계 최대 규모의 기계식 파이프 오르간이 있습니다.</li>
+            <li><strong>조앤 서덜랜드 극장(Joan Sutherland Theatre)</strong> 오페라와 발레 공연이 주로 열리는 1,507석 규모의 극장입니다.</li>
+            <li><strong>베넬롱 레스토랑 & 포디엄</strong> 항구 전망을 품은 다이닝 공간과 야외 계단 광장으로 구성되어 있습니다.</li>
+          </ul>
+        </div>
+
+        <div data-role="collapsible">
+          <h3>관람 예절</h3>
+          <ul>
+            <li>공연 시작 최소 20~30분 전까지 도착하여 좌석에 착석하는 것을 권장합니다.</li>
+            <li>공연 중 사진 촬영, 녹음, 휴대전화 사용은 엄격히 제한됩니다.</li>
+            <li>건물 외벽 타일이나 내부 목재 시설물에 기대거나 훼손하지 않습니다.</li>
+            <li>백스테이지 투어나 야간 라이트 쇼 일정은 방문 전 공식 홈페이지에서 확인하세요.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div data-role="footer">
+      <p>시드니 오페라하우스 탐방 · jQuery Mobile 3단계 실습</p>
+    </div>
+  </div>
+
+  <!-- ========== 영상 ========== -->
+  <div data-role="page" id="movie">
+    <div data-role="header" data-theme="b">
+      <a href="#home" data-rel="back" data-direction="reverse" data-icon="carat-l" data-iconpos="notext" class="ui-btn-left">홈으로</a>
+      <h1>오페라하우스 영상</h1>
+    </div>
+
+    <div role="main" class="ui-content">
+      <h2 class="page-title">오페라하우스 영상 탐방</h2>
+      
+
+      <p class="section-label">오페라하우스 코지 공연 영상</p>
+      <video class="local-video" controls preload="metadata" playsinline poster="images/오페라 하우스.jpg">
+        <source src="assets/오페라하우스 코지 공연.mp4" type="video/mp4">
+        이 브라우저는 video 태그를 지원하지 않습니다.
+      </video>
+
+      <p class="section-label">비비드 시드니 야간 조명 영상</p>
+      <video class="local-video" controls preload="metadata" playsinline poster="images/오페라 하우스.jpg">
+        <source src="assets/KBS  2026.05.26..mp4" type="video/mp4">
+        이 브라우저는 video 태그를 지원하지 않습니다.
+      </video>
+
+      <p class="caption">재생 버튼을 눌러 시작하세요. 다른 화면으로 이동하면 영상이 자동으로 멈춥니다.</p>
+      <a href="#media-help" data-rel="dialog" data-transition="slide" class="help-link">재생 안내 보기</a>
+
+      <div class="nav-row">
+        <a href="#home" data-transition="slide" data-direction="reverse" class="ui-btn ui-corner-all">이전 · 홈</a>
+        <a href="#music1" data-transition="slide" class="ui-btn ui-corner-all">다음 · 음악</a>
+      </div>
+    </div>
+
+    <div data-role="footer">
+      <p>시드니 오페라하우스 탐방</p>
+    </div>
+  </div>
+
+  <!-- ========== 음악 1 ========== -->
+  <div data-role="page" id="music1">
+    <div data-role="header" data-theme="b">
+      <a href="#home" data-rel="back" data-direction="reverse" data-icon="carat-l" data-iconpos="notext" class="ui-btn-left">홈으로</a>
+      <h1>오페라하우스 음악 1</h1>
+    </div>
+
+    <div role="main" class="ui-content">
+      <h2 class="page-title">공연장 테마 음악 ①</h2>
+      <p class="note-box">콘서트 홀 파이프 오르간 연주 (Phantom of the Opera - Overture)</p>
+
+      <audio controls preload="none">
+        <source src="assets/Phantom of the Opera - Overture (Andrew Lloyd Webber) - Constanze Hochwartner [Organ Solo].mp3" type="audio/mpeg">
+        이 브라우저는 audio 태그를 지원하지 않습니다.
+      </audio>
+
+      <img class="cover" src="images/파이프 오르간.jpg" alt="시드니 오페라하우스 콘서트 홀 파이프 오르간">
+      <p class="caption">10,154개의 파이프로 이루어진 콘서트 홀 그랜드 오르간 테마곡입니다.</p>
+      <a href="#media-help" data-rel="dialog" data-transition="slide" class="help-link">재생 안내 보기</a>
+
+      <div class="nav-row">
+        <a href="#home" data-transition="slide" data-direction="reverse" class="ui-btn ui-corner-all">이전 · 홈</a>
+        <a href="#music2" data-transition="slide" class="ui-btn ui-corner-all">다음 음악</a>
+      </div>
+    </div>
+
+    <div data-role="footer">
+      <p>시드니 오페라하우스 탐방</p>
+    </div>
+  </div>
+
+  <!-- ========== 음악 2 ========== -->
+  <div data-role="page" id="music2">
+    <div data-role="header" data-theme="a">
+      <a href="#home" data-rel="back" data-direction="reverse" data-icon="carat-l" data-iconpos="notext" class="ui-btn-left">홈으로</a>
+      <h1>오페라하우스 음악 2</h1>
+    </div>
+
+    <div role="main" class="ui-content">
+      <h2 class="page-title">공연장 테마 음악 ②</h2>
+      <p class="note-box">시드니 심포니 오케스트라 협연 (Lime Cordiale - Money)</p>
+
+      <audio controls preload="none">
+        <source src=assets\Simone Young and The Sydney Symphony Orchestra  Mahler 3.mp3>
+        이 브라우저는 audio 태그를 지원하지 않습니다.
+      </audio>
+
+      <img class="cover" src="images/야경.webp" alt="시드니 하버와 오페라하우스 야경">
+      <p class="caption">시드니 오페라하우스에서 시드니 심포니 오케스트라와 함께한 라이브 공연곡입니다.</p>
+      <a href="#media-help" data-rel="dialog" data-transition="slide" class="help-link">재생 안내 보기</a>
+
+      <div class="nav-row">
+        <a href="#music1" data-transition="slide" data-direction="reverse" class="ui-btn ui-corner-all">이전 음악</a>
+        <a href="#gallery" data-transition="slide" class="ui-btn ui-corner-all">다음 · 갤러리</a>
+      </div>
+    </div>
+
+    <div data-role="footer">
+      <p>시드니 오페라하우스 탐방</p>
+    </div>
+  </div>
+
+  <!-- ========== 갤러리 ========== -->
+  <div data-role="page" id="gallery">
+    <div data-role="header" data-theme="b">
+      <a href="#home" data-transition="slide" data-direction="reverse" class="ui-btn ui-btn-left ui-btn-inline ui-corner-all home-btn">홈</a>
+      <h1>오페라하우스 갤러리</h1>
+    </div>
+
+    <div role="main" class="ui-content">
+      <p class="gallery-lead">시드니 오페라하우스 관련 사진을 선택하면 팝업에서 큰 이미지로 확인할 수 있습니다.</p>
+
+      <div class="gallery-grid">
+        <a href="images/오페라 하우스.jpg" class="gallery-item" data-ajax="false" data-name="시드니 오페라하우스" data-caption="01 · 시드니 오페라하우스">
+          <span class="gallery-thumb"><img src="images/오페라 하우스.jpg" alt="시드니 오페라하우스" loading="lazy"></span>
+          <span class="gallery-caption">01 · 시드니 오페라하우스</span>
+        </a>
+        <a href="images/베넬롱 포인트.jpg" class="gallery-item" data-ajax="false" data-name="베넬롱 포인트" data-caption="02 · 베넬롱 포인트">
+          <span class="gallery-thumb"><img src="images/베넬롱 포인트.jpg" alt="베넬롱 포인트" loading="lazy"></span>
+          <span class="gallery-caption">02 · 베넬롱 포인트</span>
+        </a>
+        <a href="images/서큘러 키.jpg" class="gallery-item" data-ajax="false" data-name="서큘러 키" data-caption="03 · 서큘러 키">
+          <span class="gallery-thumb"><img src="images/서큘러 키.jpg" alt="서큘러 키" loading="lazy"></span>
+          <span class="gallery-caption">03 · 서큘러 키</span>
+        </a>
+        <a href="images/보타닉 가든.jpg" class="gallery-item" data-ajax="false" data-name="로열 보타닉 가든" data-caption="04 · 로열 보타닉 가든">
+          <span class="gallery-thumb"><img src="images/보타닉 가든.jpg" alt="로열 보타닉 가든" loading="lazy"></span>
+          <span class="gallery-caption">04 · 로열 보타닉 가든</span>
+        </a>
+        <a href="images/파이프 오르간.jpg" class="gallery-item" data-ajax="false" data-name="콘서트 홀 파이프 오르간" data-caption="05 · 콘서트 홀 파이프 오르간">
+          <span class="gallery-thumb"><img src="images/파이프 오르간.jpg" alt="콘서트 홀 파이프 오르간" loading="lazy"></span>
+          <span class="gallery-caption">05 · 콘서트 홀 파이프 오르간</span>
+        </a>
+        <a href="images/조앤 서덜랜드 극장.jpg" class="gallery-item" data-ajax="false" data-name="조앤 서덜랜드 극장" data-caption="06 · 조앤 서덜랜드 극장">
+          <span class="gallery-thumb"><img src="images/조앤 서덜랜드 극장.jpg" alt="조앤 서덜랜드 극장" loading="lazy"></span>
+          <span class="gallery-caption">06 · 조앤 서덜랜드 극장</span>
+        </a>
+        <a href="images/야경.webp" class="gallery-item" data-ajax="false" data-name="오페라하우스 야경" data-caption="07 · 오페라하우스 야경">
+          <span class="gallery-thumb"><img src="images/야경.webp" alt="오페라하우스 야경" loading="lazy"></span>
+          <span class="gallery-caption">07 · 오페라하우스 야경</span>
+        </a>
+        <a href="images/레스토랑.jpg" class="gallery-item" data-ajax="false" data-name="베넬롱 레스토랑" data-caption="08 · 베넬롱 레스토랑">
+          <span class="gallery-thumb"><img src="images/레스토랑.jpg" alt="베넬롱 레스토랑" loading="lazy"></span>
+          <span class="gallery-caption">08 · 베넬롱 레스토랑</span>
+        </a>
+        <a href="images/하우스 공연.jpg" class="gallery-item" data-ajax="false" data-name="오페라하우스 공연" data-caption="09 · 오페라하우스 공연">
+          <span class="gallery-thumb"><img src="images/하우스 공연.jpg" alt="오페라하우스 공연" loading="lazy"></span>
+          <span class="gallery-caption">09 · 오페라하우스 공연</span>
+        </a>
+        <a href="images/오페라 하우스 노을.jpg" class="gallery-item" data-ajax="false" data-name="오페라하우스 노을" data-caption="10 · 오페라하우스 노을">
+          <span class="gallery-thumb"><img src="images/오페라 하우스 노을.jpg" alt="오페라하우스 노을" loading="lazy"></span>
+          <span class="gallery-caption">10 · 오페라하우스 노을</span>
+        </a>
+      </div>
+    </div>
+
+    <div data-role="footer">
+      <p>시드니 오페라하우스 탐방</p>
+    </div>
+
+    <div data-role="popup" id="photoPopup" data-overlay-theme="b" data-theme="none"
+         data-corners="false" data-position-to="window" data-transition="fade">
+      <a href="#" data-rel="back" class="ui-btn ui-corner-all ui-shadow ui-btn-a ui-icon-delete ui-btn-icon-notext ui-btn-right">닫기</a>
+      <div class="popup-body">
+        <img class="popup-img" alt="">
+        <p class="popup-caption"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 재생 안내 (dialog) ========== -->
+  <div data-role="page" id="media-help">
+    <div data-role="header" data-theme="a">
+      <h1>재생 안내</h1>
+    </div>
+
+    <div role="main" class="ui-content">
+      <ul>
+        <li>모바일 브라우저는 소리가 나는 미디어를 자동으로 재생하지 않습니다. 재생 버튼을 직접 눌러 주세요.</li>
+        <li>다른 화면으로 이동하거나 이 안내를 열면 재생 중인 영상과 음악이 자동으로 멈춥니다.</li>
+        <li>영상과 음악은 한 번에 하나만 재생됩니다.</li>
+      </ul>
+      <a href="#" data-rel="back" class="ui-btn ui-corner-all">닫기</a>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -63,7 +63,6 @@
         var $popup =$("#photoPopup");
         var $img =$popup.find(".popup-img");
 
-        // 썸네일이 대소문자 폴백으로 성공한 실제 경로가 있으면 우선 사용
         var thumbSrc = $item.find("img").attr("src");
         var targetSrc = thumbSrc || $item.attr("href");
 
@@ -102,7 +101,7 @@
 
     <div role="main" class="ui-content">
       <div class="hero">
-        <img src="images/오페라 하우스.jpg" alt="시드니 오페라하우스 야경">
+        <img src="images/opera_house.jpg" alt="시드니 오페라하우스 야경">
         <div class="hero-caption">
           <h2>호주의 랜드마크, 모바일로 탐방하기</h2>
           <p>이미지·영상·오디오로 랜드마크 탐방하기</p>
@@ -178,4 +177,122 @@
   <div data-role="page" id="movie">
     <div data-role="header" data-theme="b">
       <a href="#home" data-rel="back" data-direction="reverse" data-icon="carat-l" data-iconpos="notext" class="ui-btn-left">홈으로</a>
-      <h1>오
+      <h1>오페라하우스 영상</h1>
+    </div>
+
+    <div role="main" class="ui-content">
+      <h2 class="page-title">오페라하우스 영상 탐방</h2>
+
+      <p class="section-label">오페라하우스 코지 공연 영상</p>
+      <video class="local-video" controls preload="metadata" playsinline poster="images/opera_house.jpg">
+        <source src="assets/오페라하우스 코지 공연.mp4" type="video/mp4">
+        이 브라우저는 video 태그를 지원하지 않습니다.
+      </video>
+
+      <p class="section-label">비비드 시드니 야간 조명 영상</p>
+      <video class="local-video" controls preload="metadata" playsinline poster="images/opera_house.jpg">
+        <source src="assets/KBS  2026.05.26..mp4" type="video/mp4">
+        이 브라우저는 video 태그를 지원하지 않습니다.
+      </video>
+
+      <p class="caption">재생 버튼을 눌러 시작하세요. 다른 화면으로 이동하면 영상이 자동으로 멈춥니다.</p>
+      <a href="#media-help" data-rel="dialog" data-transition="slide" class="help-link">재생 안내 보기</a>
+
+      <div class="nav-row">
+        <a href="#home" data-transition="slide" data-direction="reverse" class="ui-btn ui-corner-all">이전 · 홈</a>
+        <a href="#music1" data-transition="slide" class="ui-btn ui-corner-all">다음 · 음악</a>
+      </div>
+    </div>
+
+    <div data-role="footer">
+      <p>시드니 오페라하우스 탐방</p>
+    </div>
+  </div>
+
+  <!-- ========== 음악 1 ========== -->
+  <div data-role="page" id="music1">
+    <div data-role="header" data-theme="b">
+      <a href="#home" data-rel="back" data-direction="reverse" data-icon="carat-l" data-iconpos="notext" class="ui-btn-left">홈으로</a>
+      <h1>오페라하우스 음악 1</h1>
+    </div>
+
+    <div role="main" class="ui-content">
+      <h2 class="page-title">공연장 테마 음악 ①</h2>
+      <p class="note-box">콘서트 홀 파이프 오르간 연주 (Phantom of the Opera - Overture)</p>
+
+      <audio controls preload="none">
+        <source src="assets/Phantom of the Opera - Overture (Andrew Lloyd Webber) - Constanze Hochwartner [Organ Solo].mp3" type="audio/mpeg">
+        이 브라우저는 audio 태그를 지원하지 않습니다.
+      </audio>
+
+      <img class="cover" src="images/pipe_organ.jpg" alt="시드니 오페라하우스 콘서트 홀 파이프 오르간">
+      <p class="caption">10,154개의 파이프로 이루어진 콘서트 홀 그랜드 오르간 테마곡입니다.</p>
+      <a href="#media-help" data-rel="dialog" data-transition="slide" class="help-link">재생 안내 보기</a>
+
+      <div class="nav-row">
+        <a href="#home" data-transition="slide" data-direction="reverse" class="ui-btn ui-corner-all">이전 · 홈</a>
+        <a href="#music2" data-transition="slide" class="ui-btn ui-corner-all">다음 음악</a>
+      </div>
+    </div>
+
+    <div data-role="footer">
+      <p>시드니 오페라하우스 탐방</p>
+    </div>
+  </div>
+
+  <!-- ========== 음악 2 ========== -->
+  <div data-role="page" id="music2">
+    <div data-role="header" data-theme="a">
+      <a href="#home" data-rel="back" data-direction="reverse" data-icon="carat-l" data-iconpos="notext" class="ui-btn-left">홈으로</a>
+      <h1>오페라하우스 음악 2</h1>
+    </div>
+
+    <div role="main" class="ui-content">
+      <h2 class="page-title">공연장 테마 음악 ②</h2>
+      <p class="note-box">시드니 심포니 오케스트라 협연 (Mahler 3)</p>
+
+      <audio controls preload="none">
+        <source src="assets/Simone Young and The Sydney Symphony Orchestra  Mahler 3.mp3" type="audio/mpeg">
+        이 브라우저는 audio 태그를 지원하지 않습니다.
+      </audio>
+
+      <img class="cover" src="images/night_view.webp" alt="시드니 하버와 오페라하우스 야경">
+      <p class="caption">시드니 오페라하우스에서 시드니 심포니 오케스트라와 함께한 라이브 공연곡입니다.</p>
+      <a href="#media-help" data-rel="dialog" data-transition="slide" class="help-link">재생 안내 보기</a>
+
+      <div class="nav-row">
+        <a href="#music1" data-transition="slide" data-direction="reverse" class="ui-btn ui-corner-all">이전 음악</a>
+        <a href="#gallery" data-transition="slide" class="ui-btn ui-corner-all">다음 · 갤러리</a>
+      </div>
+    </div>
+
+    <div data-role="footer">
+      <p>시드니 오페라하우스 탐방</p>
+    </div>
+  </div>
+
+  <!-- ========== 갤러리 ========== -->
+  <div data-role="page" id="gallery">
+    <div data-role="header" data-theme="b">
+      <a href="#home" data-transition="slide" data-direction="reverse" class="ui-btn ui-btn-left ui-btn-inline ui-corner-all home-btn">홈</a>
+      <h1>오페라하우스 갤러리</h1>
+    </div>
+
+    <div role="main" class="ui-content">
+      <p class="gallery-lead">시드니 오페라하우스 관련 사진을 선택하면 팝업에서 큰 이미지로 확인할 수 있습니다.</p>
+
+      <div class="gallery-grid">
+        <a href="images/opera_house.jpg" class="gallery-item" data-ajax="false" data-name="시드니 오페라하우스" data-caption="01 · 시드니 오페라하우스">
+          <span class="gallery-thumb"><img src="images/opera_house.jpg" alt="시드니 오페라하우스" loading="lazy"></span>
+          <span class="gallery-caption">01 · 시드니 오페라하우스</span>
+        </a>
+        <a href="images/bennelong_point.jpg" class="gallery-item" data-ajax="false" data-name="베넬롱 포인트" data-caption="02 · 베넬롱 포인트">
+          <span class="gallery-thumb"><img src="images/bennelong_point.jpg" alt="베넬롱 포인트" loading="lazy"></span>
+          <span class="gallery-caption">02 · 베넬롱 포인트</span>
+        </a>
+        <a href="images/circular_quay.jpg" class="gallery-item" data-ajax="false" data-name="서큘러 키" data-caption="03 · 서큘러 키">
+          <span class="gallery-thumb"><img src="images/circular_quay.jpg" alt="서큘러 키" loading="lazy"></span>
+          <span class="gallery-caption">03 · 서큘러 키</span>
+        </a>
+        <a href="images/botanic_garden.jpg" class="gallery-item" data-ajax="false" data-name="로열 보타닉 가든" data-caption="04 · 로열 보타닉 가든">
+          <span class
